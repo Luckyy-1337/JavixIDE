@@ -7,6 +7,9 @@ const wsMagic = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const deviceIdPattern = /^jvx-[0-9a-f]{16}$/;
 const routePattern = /^\/u\/(jvx-[0-9a-f]{16})(\/.*)?$/;
 const wellKnownRoutePattern = /^\/(\.well-known\/[^/]+)\/u\/(jvx-[0-9a-f]{16})(\/.*)?$/;
+const maxBodyBytes = 16 * 1024 * 1024;
+const maxWsBytes = 16 * 1024 * 1024;
+const startedAt = Date.now();
 
 const sessions = new Map();
 
@@ -14,18 +17,21 @@ const baseHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS, DELETE",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept, Mcp-Session-Id, Mcp-Protocol-Version",
-  "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, Mcp-Protocol-Version, WWW-Authenticate",
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
 };
 
 function hashToken(token) {
   return crypto.createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-function writeJson(res, status, data) {
+function writeJson(res, status, data, extraHeaders = {}) {
   const payload = Buffer.from(JSON.stringify(data), "utf8");
   res.writeHead(status, {
     ...baseHeaders,
+    ...extraHeaders,
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": payload.length,
   });
@@ -59,9 +65,14 @@ function sendJsonFrame(socket, obj) {
 function bindSocketReader(socket, onText, onDrop) {
   let buffer = Buffer.alloc(0);
   let fragments = [];
+  let fragmentBytes = 0;
   let fragmentedOpcode = 0;
 
   socket.on("data", (chunk) => {
+    if (buffer.length + chunk.length > maxWsBytes + 64) {
+      socket.destroy();
+      return;
+    }
     buffer = Buffer.concat([buffer, chunk]);
     while (buffer.length >= 2) {
       const fin = (buffer[0] & 0x80) !== 0;
@@ -76,8 +87,18 @@ function bindSocketReader(socket, onText, onDrop) {
         pos = 4;
       } else if (length === 127) {
         if (buffer.length < 10) return;
-        length = Number(buffer.readBigUInt64BE(2));
+        const bigLen = buffer.readBigUInt64BE(2);
+        if (bigLen > BigInt(maxWsBytes)) {
+          socket.destroy();
+          return;
+        }
+        length = Number(bigLen);
         pos = 10;
+      }
+
+      if (length > maxWsBytes) {
+        socket.destroy();
+        return;
       }
 
       const maskSize = masked ? 4 : 0;
@@ -112,12 +133,19 @@ function bindSocketReader(socket, onText, onDrop) {
         } else {
           fragmentedOpcode = opcode;
           fragments = [Buffer.from(body)];
+          fragmentBytes = body.length;
         }
       } else if (opcode === 0x0 && fragmentedOpcode !== 0) {
+        fragmentBytes += body.length;
+        if (fragmentBytes > maxWsBytes) {
+          socket.destroy();
+          return;
+        }
         fragments.push(Buffer.from(body));
         if (fin) {
           const merged = Buffer.concat(fragments);
           fragments = [];
+          fragmentBytes = 0;
           fragmentedOpcode = 0;
           onText(merged.toString("utf8"));
         }
@@ -130,21 +158,42 @@ function bindSocketReader(socket, onText, onDrop) {
 }
 
 function hasSecretInUrl(url) {
+  let decodedPath = url.pathname;
+  try { decodedPath = decodeURIComponent(url.pathname); } catch {}
   return (
-    url.pathname.includes("jvx_live_") ||
-    url.pathname.includes("jvx_oauth_") ||
+    decodedPath.includes("jvx_live_") ||
+    decodedPath.includes("jvx_oauth_") ||
     url.searchParams.has("token") ||
     url.searchParams.has("access_token") ||
-    url.searchParams.has("key")
+    url.searchParams.has("key") ||
+    url.searchParams.has("bearer")
   );
 }
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const parts = [];
-    req.on("data", (c) => parts.push(c));
-    req.on("end", () => resolve(Buffer.concat(parts).toString("utf8")));
-    req.on("error", reject);
+    let total = 0;
+    let failed = false;
+    req.on("data", (c) => {
+      if (failed) return;
+      total += c.length;
+      if (total > maxBodyBytes) {
+        failed = true;
+        const err = new Error("Payload too large");
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      parts.push(c);
+    });
+    req.on("end", () => {
+      if (!failed) resolve(Buffer.concat(parts).toString("utf8"));
+    });
+    req.on("error", (e) => {
+      if (!failed) reject(e);
+    });
   });
 }
 
@@ -168,6 +217,14 @@ function resolveRoute(pathname) {
   return null;
 }
 
+function countOnlineDevices() {
+  let n = 0;
+  for (const s of sessions.values()) {
+    if (s.socket && !s.socket.destroyed) n++;
+  }
+  return n;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `https://${req.headers.host || "localhost"}`);
 
@@ -179,18 +236,43 @@ const server = http.createServer(async (req, res) => {
 
   const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
   if (requireHttps && proto && proto !== "https") {
-    writeJson(res, 403, { error: "https_required" });
+    writeJson(res, 403, { error: "https_required", message: "HTTPS is required" });
+    return;
+  }
+
+  if (url.pathname === "/health" || url.pathname === "/") {
+    writeJson(res, 200, {
+      ok: true,
+      service: "javix-mcp-relay",
+      protocolVersion: "2025-03-26",
+      uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
+      onlineDevices: countOnlineDevices(),
+    });
     return;
   }
 
   if (hasSecretInUrl(url)) {
-    writeJson(res, 400, { error: "token_in_url_forbidden" });
+    writeJson(res, 400, {
+      jsonrpc: "2.0",
+      error: {
+        code: -32600,
+        message: "Token in URL is forbidden. Use Authorization: Bearer or signed file URL.",
+        data: { reason: "token_in_url_forbidden" },
+      },
+    });
     return;
   }
 
   const target = resolveRoute(url.pathname);
   if (!target) {
-    writeJson(res, 200, { ok: true });
+    writeJson(res, 404, {
+      jsonrpc: "2.0",
+      error: {
+        code: -32601,
+        message: "Unknown relay endpoint",
+        data: { reason: "invalid_route" },
+      },
+    });
     return;
   }
 
@@ -198,10 +280,22 @@ const server = http.createServer(async (req, res) => {
   const session = sessions.get(deviceId);
 
   if (!session || !session.socket || session.socket.destroyed) {
-    writeJson(res, 503, {
-      jsonrpc: "2.0",
-      error: { code: -32000, message: "Device offline" },
-    });
+    const waking = Date.now() - startedAt < 45000;
+    writeJson(
+      res,
+      503,
+      {
+        jsonrpc: "2.0",
+        error: {
+          code: waking ? -32003 : -32001,
+          message: waking
+            ? "Relay just woke up; waiting for phone to reconnect"
+            : "Device offline: JavixIDE MCP server is not connected to relay",
+          data: { reason: waking ? "relay_waking" : "device_offline" },
+        },
+      },
+      { "Retry-After": waking ? "5" : "10" }
+    );
     return;
   }
 
@@ -240,9 +334,14 @@ const server = http.createServer(async (req, res) => {
     });
     res.end(outBody);
   } catch (err) {
-    writeJson(res, 504, {
+    const status = err && err.statusCode === 413 ? 413 : 504;
+    writeJson(res, status, {
       jsonrpc: "2.0",
-      error: { code: -32603, message: String(err.message || err) },
+      error: {
+        code: status === 413 ? -32600 : -32002,
+        message: String(err.message || err),
+        data: { reason: status === 413 ? "payload_too_large" : "relay_timeout" },
+      },
     });
   }
 });
@@ -288,8 +387,17 @@ server.on("upgrade", (req, socket) => {
     tokenHash,
     tokenGen,
     inflight: new Map(),
+    heartbeat: null,
   };
   sessions.set(deviceId, session);
+
+  session.heartbeat = setInterval(() => {
+    if (!session.socket || session.socket.destroyed) {
+      clearInterval(session.heartbeat);
+      return;
+    }
+    sendJsonFrame(session.socket, { type: "ping", ts: Date.now() });
+  }, 25000);
 
   bindSocketReader(
     socket,
@@ -303,6 +411,10 @@ server.on("upgrade", (req, socket) => {
 
       if (msg.type === "ping") {
         sendJsonFrame(socket, { type: "pong", ts: msg.ts || Date.now() });
+        return;
+      }
+
+      if (msg.type === "pong") {
         return;
       }
 
@@ -325,6 +437,7 @@ server.on("upgrade", (req, socket) => {
       }
     },
     () => {
+      if (session.heartbeat) clearInterval(session.heartbeat);
       if (sessions.get(deviceId) !== session) return;
       for (const item of session.inflight.values()) {
         clearTimeout(item.timer);
