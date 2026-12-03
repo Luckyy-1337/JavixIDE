@@ -1,18 +1,26 @@
 {
-  "versionCode": 162,
-  "versionName": "1.6.2",
-  "publishedAt": "2026-11-21",
-  "mandatory": true,
-  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.6.2/base.apk",
-  "releaseUrl": "https://github.com/luckyy-1337/JavixIDE/releases/tag/v1.6.2",
-  "titleRu": "Обновление JavixIDE 1.6.2",
-  "titleEn": "JavixIDE 1.6.2 Update",
+  "versionCode": 170,
+  "versionName": "1.7.0",
+  "publishedAt": "2026-12-03",
+  "mandatory": false,
+  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.7.0/JavixIDE_1.7.0.apk",
+  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.7.0",
+  "titleRu": "Обновление JavixIDE 1.7.0",
+  "titleEn": "JavixIDE 1.7.0 Update",
   "changelogRu": [
-    "Добавлен встроенный MCP-сервер",
-    "Исправлены баги и улучшена стабильность"
+    "Встроен новый компилятор Rust -> DEX (DexRust, подмножество Rust 1.100.0, Edition 2021/2024)",
+    "Добавлена вкладка «Рынок»: публикация, продажа, оценки, отзывы, скриншоты, избранное, диплинки, подписки и автообновление скриптов",
+    "Авторизация через Telegram-бота с профилями, ролями Администратора и Модератора, проверкой скриптов, оценкой опасности (1–10), комментариями модерации и уведомлениями",
+    "Обновлена «Инструкция»: единый справочник с переключением примеров Java / Rust, перенесена вместе с файловой директорией во вкладку «Скрипты»",
+    "Оптимизирован MCP-сервер: 13 компактных пакетных инструментов (включая Рынок, JSON-настройки и ui_batch) — в 10 раз меньше токенов",
+    "Добавлен бэкап настроек IDE (экспорт/импорт профиля) и компактная карточка «Дополнительно»"
   ],
   "changelogEn": [
-    "Added built-in MCP server",
-    "Bug fixes and stability improvements"
+    "Added built-in Rust -> DEX compiler (DexRust, Rust 1.100.0 subset, Edition 2021/2024)",
+    "Added Market tab: publishing, selling, ratings, reviews, screenshots, favorites, deep links, developer subscriptions & script auto-updates",
+    "Telegram bot authentication with profiles, Admin/Moderator roles, script security review, 1–10 danger rating, moderation notes & bot notifications",
+    "Redesigned Manual with instant Java / Rust example toggle, moved together with File Directory into the Scripts tab",
+    "Optimized MCP server down to 13 batch tools (including Market, JSON settings patch & ui_batch) for ~10x fewer tokens",
+    "Added IDE settings backup (export/import profile) and redesigned More / Licenses sheet"
   ]
 }
