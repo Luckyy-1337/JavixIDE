@@ -1,26 +1,30 @@
 {
-  "versionCode": 170,
-  "versionName": "1.7.0",
-  "publishedAt": "2026-12-03",
+  "versionCode": 180,
+  "versionName": "1.8.0",
+  "publishedAt": "2026-12-09",
   "mandatory": false,
-  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.7.0/JavixIDE_1.7.0.apk",
-  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.7.0",
-  "titleRu": "Обновление JavixIDE 1.7.0",
-  "titleEn": "JavixIDE 1.7.0 Update",
+  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.0/JavixIDE_1.8.0.apk",
+  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.8.0",
+  "titleRu": "Обновление JavixIDE 1.8.0",
+  "titleEn": "JavixIDE 1.8.0 Update",
   "changelogRu": [
-    "Встроен новый компилятор Rust -> DEX (DexRust, подмножество Rust 1.100.0, Edition 2021/2024)",
-    "Добавлена вкладка «Рынок»: публикация, продажа, оценки, отзывы, скриншоты, избранное, диплинки, подписки и автообновление скриптов",
-    "Авторизация через Telegram-бота с профилями, ролями Администратора и Модератора, проверкой скриптов, оценкой опасности (1–10), комментариями модерации и уведомлениями",
-    "Обновлена «Инструкция»: единый справочник с переключением примеров Java / Rust, перенесена вместе с файловой директорией во вкладку «Скрипты»",
-    "Оптимизирован MCP-сервер: 13 компактных пакетных инструментов (включая Рынок, JSON-настройки и ui_batch) — в 10 раз меньше токенов",
-    "Добавлен бэкап настроек IDE (экспорт/импорт профиля) и компактная карточка «Дополнительно»"
+    "Остров JavixIDE (Настройки -> Остров)",
+    "Вкладка «Медиа» в островке: встроенный плеер с плейлистами, загрузкой по ссылке, обложками и скоростью",
+    "Вкладка «Приложения» в островке: запуск приложений в плавающих окнах",
+    "AMOLED-экономия экрана",
+    "В редакторе кода запуск со встроенным терминалом и история версий с откатом",
+    "Живой тестер OCR, обновлённый Сниппер и форматы ARGB / RGB / HEX в Пипетке",
+    "В «Рынке» статистика автора, выдача доступа на произвольный срок",
+    "Исправлены баги и улучшена стабильность"
   ],
   "changelogEn": [
-    "Added built-in Rust -> DEX compiler (DexRust, Rust 1.100.0 subset, Edition 2021/2024)",
-    "Added Market tab: publishing, selling, ratings, reviews, screenshots, favorites, deep links, developer subscriptions & script auto-updates",
-    "Telegram bot authentication with profiles, Admin/Moderator roles, script security review, 1–10 danger rating, moderation notes & bot notifications",
-    "Redesigned Manual with instant Java / Rust example toggle, moved together with File Directory into the Scripts tab",
-    "Optimized MCP server down to 13 batch tools (including Market, JSON settings patch & ui_batch) for ~10x fewer tokens",
-    "Added IDE settings backup (export/import profile) and redesigned More / Licenses sheet"
+    "JavixIDE Island (Settings -> Island)",
+    "Media tab in Island: built-in player with playlists, URL downloads, artwork, and speed control",
+    "Apps tab in Island: launch apps in floating windows",
+    "AMOLED power saver",
+    "Code Editor: script launch with embedded terminal and version history with rollback",
+    "Live OCR tester, updated Snipper, and ARGB / RGB / HEX formats in Pipette",
+    "Market: author stats, custom access duration",
+    "Bug fixes and stability improvements"
   ]
 }
