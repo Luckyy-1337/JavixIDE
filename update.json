@@ -14,11 +14,9 @@
   "titleRu": "Обновление JavixIDE 1.8.1",
   "titleEn": "JavixIDE 1.8.1 Update",
   "changelogRu": [
-    "Добавлен метод readFieldText() для чтения текста из активного поля ввода",
     "Исправлены баги и улучшена стабильность"
   ],
   "changelogEn": [
-    "Added readFieldText() to read text from the focused input field",
     "Bug fixes and stability improvements"
   ]
 }
