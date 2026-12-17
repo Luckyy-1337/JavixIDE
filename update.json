@@ -1,22 +1,22 @@
 {
-  "versionCode": 184,
-  "versionName": "1.8.4",
-  "publishedAt": "2026-12-16",
+  "versionCode": 185,
+  "versionName": "1.8.5",
+  "publishedAt": "2026-12-17",
   "mandatory": false,
   "apkUrls": {
-    "x86_64": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.4/JavixIDE_1.8.4_x86_64.apk",
-    "x86": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.4/JavixIDE_1.8.4_x86.apk",
-    "arm64-v8a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.4/JavixIDE_1.8.4_arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.4/JavixIDE_1.8.4_armeabi-v7a.apk"
+    "x86_64": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_x86_64.apk",
+    "x86": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_x86.apk",
+    "arm64-v8a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_armeabi-v7a.apk"
   },
-  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.4/JavixIDE_1.8.4.apk",
-  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.8.4",
-  "titleRu": "Обновление JavixIDE 1.8.4",
-  "titleEn": "JavixIDE 1.8.4 Update",
+  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5.apk",
+  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.8.5",
+  "titleRu": "Обновление JavixIDE 1.8.5",
+  "titleEn": "JavixIDE 1.8.5 Update",
   "changelogRu": [
-    "Исправлены баги и улучшена стабильность"
+    "Исправлена и стабилизирована работа компилятора"
   ],
   "changelogEn": [
-    "Bug fixes and stability improvements"
+    "Fixed and stabilized the compiler"
   ]
 }
