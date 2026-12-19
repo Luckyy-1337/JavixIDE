@@ -1,22 +1,28 @@
 {
-  "versionCode": 185,
-  "versionName": "1.8.5",
-  "publishedAt": "2026-12-17",
+  "versionCode": 186,
+  "versionName": "1.8.6",
+  "publishedAt": "2026-12-19",
   "mandatory": false,
   "apkUrls": {
-    "x86_64": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_x86_64.apk",
-    "x86": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_x86.apk",
-    "arm64-v8a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5_armeabi-v7a.apk"
+    "x86_64": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.6/JavixIDE_1.8.6_x86_64.apk",
+    "x86": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.6/JavixIDE_1.8.6_x86.apk",
+    "arm64-v8a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.6/JavixIDE_1.8.6_arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.6/JavixIDE_1.8.6_armeabi-v7a.apk"
   },
-  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.5/JavixIDE_1.8.5.apk",
-  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.8.5",
-  "titleRu": "Обновление JavixIDE 1.8.5",
-  "titleEn": "JavixIDE 1.8.5 Update",
+  "apkUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/download/v1.8.6/JavixIDE_1.8.6.apk",
+  "releaseUrl": "https://github.com/Luckyy-1337/JavixIDE/releases/tag/v1.8.6",
+  "titleRu": "Обновление JavixIDE 1.8.6",
+  "titleEn": "JavixIDE 1.8.6 Update",
   "changelogRu": [
-    "Исправлена и стабилизирована работа компилятора"
+    "Полноценная работа потоков (new Thread) в DEX со всеми методами и корректной остановкой при stopScript()",
+    "Исправлен рассинхрон звука и видео при записи клипов (getRecord)",
+    "Снижено потребление памяти буферов записи и добавлена защита от OutOfMemoryError и StackOverflowError",
+    "Исправлено перекрытие встроенных методов при перегрузке (например setText)"
   ],
   "changelogEn": [
-    "Fixed and stabilized the compiler"
+    "Full thread-safe new Thread(...) support in DEX with automatic cleanup on stopScript()",
+    "Fixed audio/video timestamp desync in getRecord() clips",
+    "Reduced recording buffer memory usage and added OutOfMemoryError / StackOverflowError safeguards",
+    "Fixed built-in method shadowing on overloads (e.g. setText)"
   ]
 }
